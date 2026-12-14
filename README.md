@@ -1,86 +1,76 @@
-<p align="center">
-  <img src="logo.png" alt="Ícone do paginar" width="112">
-</p>
+<p align="center"><img src="logo.png" alt="" width="100"></p>
 
-<h1 align="center">paginar</h1>
+# Paginar
 
-<p align="center">Skill para converter HTML e notebooks Jupyter em PDF.</p>
+Export local HTML files and Jupyter notebooks to PDF from an AI agent. Paginar uses Chromium to print HTML with its own CSS and notebooks with their saved results.
 
-## Usar com um agente
+**Em português** · Peça ao agente “Use Paginar para converter relatório.ipynb em PDF A4 retrato, sem mostrar o código. Confira se as tabelas cabem na página.”
 
-Peça, por exemplo, “Use $paginar para exportar análise.ipynb em A4 retrato, ocultar o código e conferir as tabelas”.
+[Sample PDF](examples/report.pdf) · [Notebook](examples/report.ipynb) · [HTML](examples/document.html) · [Skill instructions](skills/paginar/SKILL.md)
 
-A [skill](skills/paginar/SKILL.md) inclui o conversor. Escolha uma das instalações abaixo. O agente precisa de acesso ao terminal em Linux com Python 3.9+ e `venv`.
+## Install
 
-### Agent Skills
+Your agent needs terminal access on Linux with Python 3.9+ and `venv`. Choose one installation method. The converter ships with the skill.
 
-```sh
-npx skills add FelipeArtur/paginar --skill paginar
-```
-
-Para testar a partir de um clone local, execute `npx skills add . --skill paginar` na raiz do projeto.
-
-### Codex
+**Agent Skills** · From your target project, point the installer to a local clone and select your agents.
 
 ```sh
-codex plugin marketplace add FelipeArtur/paginar
-codex plugin add paginar@paginar
+npx skills add /path/to/paginar --skill paginar
 ```
 
-### Claude Code
+To install from GitHub once the skill is on the default branch, run `npx skills add FelipeArtur/paginar --skill paginar`.
+
+**Manual install** · Copy the entire [skills/paginar](skills/paginar/) directory into your agent's skills directory.
+
+<details>
+<summary>Claude Code and Codex plugin commands</summary>
+
+In Claude Code, run
 
 ```text
 /plugin marketplace add FelipeArtur/paginar
 /plugin install paginar@paginar
 ```
 
-### Instalação manual
-
-Copie a pasta [skills/paginar](skills/paginar/) inteira para o diretório de skills do agente. Mantenha `scripts/` junto do `SKILL.md`. A cópia funciona fora do repositório.
-
-Para acompanhar as atualizações de um clone local, crie um link na pasta de skills do agente. No Atlas, execute na raiz do repositório Paginar.
+In a terminal with Codex installed, run
 
 ```sh
-mkdir -p ~/.agents/skills
-ln -s "$PWD/skills/paginar" ~/.agents/skills/paginar
+codex plugin marketplace add FelipeArtur/paginar
+codex plugin add paginar@paginar
+```
+</details>
+
+## Export a document
+
+> Use Paginar to export report.ipynb as a portrait PDF. Hide the code, keep the charts and check the page breaks.
+
+| Input | PDF output |
+| --- | --- |
+| HTML | Uses print CSS, including `@page`, without adding a footer. |
+| Jupyter notebook | Prints saved results on A4 landscape at 80% scale, with title and page number. Cells never run. |
+| Directory | Converts top-level `.ipynb` files. Pass HTML files explicitly. |
+
+For notebooks, `--portrait` (`--retrato`) changes the orientation. `--hide-code` (`--sem-codigo`) keeps outputs and hides code inputs.
+
+Each PDF goes beside its source. A successful export replaces the previous PDF. A failed print leaves it intact. In a batch, check the reported paths even if the process exits with code 1.
+
+**Use trusted inputs.** Chromium can run JavaScript and load remote content. First use may require internet access to install Playwright, Chromium and nbconvert. Paginar reuses a Python environment under `$XDG_CACHE_HOME/paginar` or `~/.cache/paginar` when packages are missing.
+
+## Try it locally
+
+From the repository root, generate a PDF from the HTML example.
+
+```sh
+python3 skills/paginar/scripts/paginar examples/document.html
 ```
 
-## Converter documentos
-
-Peça ao agente para usar `$paginar` com um ou mais arquivos. A skill inclui o script de conversão e dispensa instalação de um comando global.
-
-O PDF fica ao lado do original, com o mesmo nome. Uma impressão bem-sucedida substitui o PDF anterior. Se a impressão falhar, ele permanece intacto.
-
-| Entrada | Como o Paginar imprime |
-| --- | --- |
-| HTML | Respeita o CSS do arquivo, inclusive `@page`, sem acrescentar rodapé. |
-| Notebook | Imprime as saídas salvas em A4 paisagem, com escala de 80%, título e número de página. |
-| Pasta | Inclui os notebooks `.ipynb` do primeiro nível. Para HTML, use `*.html`. |
-
-Em notebooks, `--retrato` muda a orientação e `--sem-codigo` oculta o código mantendo os resultados. O título vem do primeiro cabeçalho Markdown de nível 1 ou do nome do arquivo. O Paginar não executa células. O Chromium pode executar JavaScript do HTML e carregar recursos externos.
-
-Em lote, o Paginar abre um navegador, ignora entradas repetidas e continua após falhas individuais. Se duas entradas gerariam o mesmo PDF, processa a primeira e informa o conflito. O comando retorna `0` em caso de sucesso e `1` se alguma entrada falhar.
-
-## Dependências
-
-O Paginar usa Playwright e Chromium. Para notebooks, também usa nbconvert. Se faltarem pacotes no Python ativo, o programa prepara um ambiente em `~/.cache/paginar/python<versão>/` ou no cache definido por `XDG_CACHE_HOME`. A instalação requer internet. Se faltar o navegador, siga o comando indicado na mensagem de erro.
-
-## Exemplos e testes
-
-Na raiz do repositório, execute os [exemplos de HTML](exemplo/documento-exemplo.html) e [notebook](exemplo/relatorio-exemplo.ipynb).
+Run the standard-library checks, then test the installed skill with Chromium. Install Poppler utilities for page orientation and text checks.
 
 ```sh
-python3 skills/paginar/scripts/paginar exemplo/documento-exemplo.html exemplo/relatorio-exemplo.ipynb
 python3 tests/test_paginar.py
 python3 tests/test_paginar.py --integracao
 ```
 
-O primeiro teste usa a biblioteca padrão. A integração copia a skill para uma pasta temporária e verifica a geração de PDFs, a preservação do arquivo anterior em caso de erro e a limpeza dos temporários.
+![First page of the sample report](examples/report-preview.png)
 
-[Ver PDF de exemplo](exemplo/relatorio-exemplo.pdf)
-
-![Página de exemplo](exemplo/pagina-exemplo.png)
-
-## Licença
-
-[MIT](LICENSE)
+[MIT license](LICENSE)

@@ -82,19 +82,24 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
     assert not nb.with_suffix('.pdf').exists()
 
     if '--integracao' in sys.argv:
-        shutil.copyfile(raiz / 'exemplo/documento-exemplo.html', doc)
+        shutil.copyfile(raiz / 'examples/document.html', doc)
         exemplo = pasta / 'relatorio.ipynb'
-        shutil.copyfile(raiz / 'exemplo/relatorio-exemplo.ipynb', exemplo)
+        shutil.copyfile(raiz / 'examples/report.ipynb', exemplo)
         quebrado = pasta / 'quebrado.ipynb'
         quebrado.write_text('{')
         quebrado.with_suffix('.pdf').write_bytes(b'PDF preservado')
         resultado = subprocess.run([sys.executable, str(conversor), str(quebrado),
-                                     str(doc), str(exemplo), '--sem-codigo'],
+                                     str(doc), str(exemplo), '--hide-code', '--portrait'],
                                     cwd=pasta, capture_output=True, text=True)
         assert resultado.returncode == 1, resultado.stderr
         assert 'falha ao converter' in resultado.stderr
         for entrada in (doc, exemplo):
             assert entrada.with_suffix('.pdf').read_bytes().startswith(b'%PDF-')
+        if shutil.which('pdfinfo'):
+            info = subprocess.check_output(['pdfinfo', exemplo.with_suffix('.pdf')], text=True)
+            size = next(line for line in info.splitlines() if line.startswith('Page size:'))
+            width, _, height = size.split(':', 1)[1].split()[:3]
+            assert float(width) < float(height), size
         if shutil.which('pdftotext'):
             texto = subprocess.run(['pdftotext', str(exemplo.with_suffix('.pdf')), '-'],
                                    check=True, capture_output=True, text=True).stdout

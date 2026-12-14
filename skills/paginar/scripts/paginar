@@ -134,8 +134,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('entradas', nargs='+', help='notebooks, HTMLs ou pastas')
-    ap.add_argument('--retrato', action='store_true', help='A4 em pé em vez de deitado')
-    ap.add_argument('--sem-codigo', action='store_true', help='esconde as células de código')
+    ap.add_argument('--portrait', '--retrato', dest='retrato', action='store_true', help='A4 em pé em vez de deitado')
+    ap.add_argument('--hide-code', '--sem-codigo', dest='sem_codigo', action='store_true', help='esconde as células de código')
     args = ap.parse_args()
 
     alvos, erros = arquivos(args.entradas)

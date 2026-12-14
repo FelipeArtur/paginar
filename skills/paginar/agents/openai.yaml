@@ -1,4 +1,4 @@
 interface:
   display_name: "Paginar"
-  short_description: "Converta HTML e notebooks Jupyter em PDF"
-  default_prompt: "Use $paginar para converter este arquivo em PDF e conferir a paginação."
+  short_description: "Export HTML and Jupyter notebooks to PDF"
+  default_prompt: "Use $paginar to export this document to PDF and check the page layout."

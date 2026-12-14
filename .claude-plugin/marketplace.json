@@ -8,7 +8,7 @@
     {
       "name": "paginar",
       "source": "./",
-      "description": "Converta arquivos HTML e notebooks Jupyter em PDF com Chromium.",
+      "description": "Export HTML and Jupyter notebooks to PDF with Chromium.",
       "category": "productivity"
     }
   ]

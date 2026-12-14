@@ -1,23 +1,21 @@
 ---
 name: paginar
-description: Converta HTML e notebooks Jupyter em PDF com Chromium, individualmente ou em lote. Use para imprimir HTML com o CSS original ou exportar resultados salvos de notebooks. Não edita PDFs existentes.
+description: Export local HTML files and Jupyter notebooks (.ipynb) to PDF with Chromium. Use for print CSS, saved notebook results, code-free reports or batch conversion. Converte HTML e notebooks em PDF, inclusive em lote.
 license: MIT
 ---
 
 # Paginar
 
-Use a pasta deste arquivo como `skill_dir`. O script requer Linux e Python 3.9+ com venv. A primeira execução pode baixar pacotes e Chromium.
+Run the bundled script on Linux with Python 3.9+ and venv. Set `skill_dir` to the absolute directory containing this SKILL.md. Keep the working directory where the user's inputs are located. First use may download Playwright, Chromium and nbconvert.
 
 ```sh
-python3 "$skill_dir/scripts/paginar" "/caminho/documento.html"
-python3 "$skill_dir/scripts/paginar" --retrato --sem-codigo "/caminho/análise.ipynb"
+python3 "$skill_dir/scripts/paginar" "document.html"
+python3 "$skill_dir/scripts/paginar" --portrait --hide-code "report.ipynb"
 ```
 
-- Agrupe arquivos na mesma chamada. Pastas incluem apenas notebooks do primeiro nível.
-- HTML usa o CSS de impressão da fonte. O Chromium pode executar JavaScript e carregar recursos externos.
-- Notebooks usam A4 paisagem. `--retrato` muda a orientação e `--sem-codigo` oculta as entradas. Só execute células com autorização explícita.
-- Cada PDF substitui o anterior ao lado da entrada após impressão bem-sucedida. Se precisar preservar versões ou evitar conflitos, use nomes distintos e mantenha os caminhos dos recursos relativos.
-
-Código 1 admite sucesso parcial. Confira os caminhos impressos e informe falhas por arquivo. Se faltar o navegador, siga o comando indicado pelo Paginar.
-
-Para revisar a paginação, use `pdfinfo` e examine as páginas renderizadas com `pdftoppm`. Confira tabelas, imagens, margens e quebras. Entregue os PDFs e diga o que conseguiu verificar.
+- Use trusted files. Chromium can run JavaScript and fetch external resources.
+- HTML follows the document's print CSS. For notebooks, use saved outputs without running cells. Default paper is A4 landscape. The two flags above only affect notebooks.
+- Pass multiple paths in one call. Directories include only top-level notebooks. Name inputs distinctly if they would produce the same PDF.
+- Each successful export replaces the PDF beside its source. If the user needs the old version, preserve it before running.
+- Check the printed paths. Exit code 1 can mean partial success. Report failed files separately. If Chromium is missing, use the install command in the error message.
+- For layout reviews, check page count with `pdfinfo` and inspect pages rendered with `pdftoppm` for clipped tables, images and page breaks. Say what you verified and link the PDFs in the user's language.
