@@ -4,7 +4,7 @@
 
 <h1 align="center">paginar</h1>
 
-<p align="center">Skill para agentes de IA e ferramenta de terminal para converter HTML e notebooks Jupyter em PDF.</p>
+<p align="center">Skill para converter HTML e notebooks Jupyter em PDF.</p>
 
 ## Usar com um agente
 
@@ -38,29 +38,16 @@ codex plugin add paginar@paginar
 
 Copie a pasta [skills/paginar](skills/paginar/) inteira para o diretório de skills do agente. Mantenha `scripts/` junto do `SKILL.md`. A cópia funciona fora do repositório.
 
-## Usar pelo terminal
-
-O comando `./paginar` na raiz aponta para o [mesmo executável](skills/paginar/scripts/paginar) usado pelos agentes. Para instalar só o comando, use Linux, Python 3.9 ou superior, `venv` e `curl`.
+Para acompanhar as atualizações de um clone local, crie um link na pasta de skills do agente. No Atlas, execute na raiz do repositório Paginar.
 
 ```sh
-mkdir -p ~/.local/bin
-paginar_download=$(mktemp ~/.local/bin/.paginar.XXXXXX)
-curl -fsSLo "$paginar_download" https://raw.githubusercontent.com/FelipeArtur/paginar/main/skills/paginar/scripts/paginar &&
-chmod +x "$paginar_download" &&
-mv -f "$paginar_download" ~/.local/bin/paginar
+mkdir -p ~/.agents/skills
+ln -s "$PWD/skills/paginar" ~/.agents/skills/paginar
 ```
-
-Inclua `~/.local/bin` no `PATH` do seu shell. Para atualizar, repita os comandos.
-O download substitui o executável depois de terminar, inclusive quando o caminho
-instalado é um link para um clone local.
 
 ## Converter documentos
 
-```sh
-paginar curriculo.html
-paginar analise.ipynb --retrato --sem-codigo
-paginar *.html notebooks/
-```
+Peça ao agente para usar `$paginar` com um ou mais arquivos. A skill inclui o script de conversão e dispensa instalação de um comando global.
 
 O PDF fica ao lado do original, com o mesmo nome. Uma impressão bem-sucedida substitui o PDF anterior. Se a impressão falhar, ele permanece intacto.
 
@@ -83,7 +70,7 @@ O Paginar usa Playwright e Chromium. Para notebooks, também usa nbconvert. Se f
 Na raiz do repositório, execute os [exemplos de HTML](exemplo/documento-exemplo.html) e [notebook](exemplo/relatorio-exemplo.ipynb).
 
 ```sh
-./paginar exemplo/documento-exemplo.html exemplo/relatorio-exemplo.ipynb
+python3 skills/paginar/scripts/paginar exemplo/documento-exemplo.html exemplo/relatorio-exemplo.ipynb
 python3 tests/test_paginar.py
 python3 tests/test_paginar.py --integracao
 ```

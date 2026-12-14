@@ -12,7 +12,9 @@ import subprocess
 import sys
 import tempfile
 
-script = pathlib.Path(__file__).resolve().parent.parent / 'paginar'
+raiz = pathlib.Path(__file__).resolve().parents[1]
+skill = raiz / 'skills/paginar'
+script = skill / 'scripts/paginar'
 carregador = importlib.machinery.SourceFileLoader('paginar', str(script))
 spec = importlib.util.spec_from_loader('paginar', carregador)
 paginar = importlib.util.module_from_spec(spec)
@@ -20,8 +22,6 @@ carregador.exec_module(paginar)
 
 with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
     pasta = pathlib.Path(tmp)
-    skill = script.parent / 'skills/paginar'
-    assert script.samefile(skill / 'scripts/paginar')
     instalada = shutil.copytree(skill, pasta / 'agente/skills/paginar', symlinks=True)
     conversor = instalada / 'scripts/paginar'
     assert instalada in conversor.resolve().parents
@@ -82,9 +82,9 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
     assert not nb.with_suffix('.pdf').exists()
 
     if '--integracao' in sys.argv:
-        shutil.copyfile(script.parent / 'exemplo/documento-exemplo.html', doc)
+        shutil.copyfile(raiz / 'exemplo/documento-exemplo.html', doc)
         exemplo = pasta / 'relatorio.ipynb'
-        shutil.copyfile(script.parent / 'exemplo/relatorio-exemplo.ipynb', exemplo)
+        shutil.copyfile(raiz / 'exemplo/relatorio-exemplo.ipynb', exemplo)
         quebrado = pasta / 'quebrado.ipynb'
         quebrado.write_text('{')
         quebrado.with_suffix('.pdf').write_bytes(b'PDF preservado')
