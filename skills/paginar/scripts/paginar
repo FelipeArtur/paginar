@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Converte HTML e notebooks Jupyter em PDF ao lado do original.
+"""Export HTML and Jupyter notebooks to PDF beside each input.
 
-Pastas incluem apenas notebooks. O Paginar imprime as saídas salvas sem
-executar células. HTML usa o CSS de impressão do documento.
+Directories include only top-level notebooks. Paginar prints saved outputs
+without running cells. HTML uses the document's print CSS.
 """
 import argparse
 from contextlib import ExitStack
@@ -48,7 +48,7 @@ def reexecutar(pacotes):
     faltam = [pacote for pacote in pacotes if subprocess.run(
         [python, '-c', consulta, pacote], capture_output=True).returncode]
     if faltam:
-        print('preparando ambiente isolado (reutilizado nas próximas execuções)...',
+        print('Preparing a reusable Python environment...',
               file=sys.stderr)
         subprocess.run([python, '-m', 'pip', 'install', '-q', *faltam], check=True)
         if 'playwright' in faltam:
@@ -65,19 +65,19 @@ def arquivos(entradas):
         if caminho.is_dir():
             encontrados = sorted(caminho.glob('*.ipynb'))
             if not encontrados:
-                erros.append(f'pasta sem notebooks: {caminho}')
+                erros.append(f'No notebooks in directory: {caminho}')
             alvos.extend(encontrados)
         elif not caminho.is_file():
-            erros.append(f'arquivo não encontrado: {caminho}')
+            erros.append(f'File not found: {caminho}')
         elif caminho.suffix.lower() in ('.ipynb', '.html'):
             alvos.append(caminho)
         else:
-            erros.append(f'formato não aceito: {caminho}')
+            erros.append(f'Unsupported format: {caminho}')
     destinos = {}
     for alvo in dict.fromkeys(alvos):
         destino = alvo.with_suffix('.pdf')
         if destino in destinos:
-            erros.append(f'dois documentos gerariam o mesmo PDF: {destino}')
+            erros.append(f'Multiple inputs target the same PDF: {destino}')
         else:
             destinos[destino] = alvo
     return list(destinos.values()), erros
@@ -133,12 +133,12 @@ def gerar(entrada, orientacao, navegador, exportador=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('entradas', nargs='+', help='notebooks, HTMLs ou pastas')
-    ap.add_argument('--portrait', '--retrato', dest='retrato', action='store_true', help='A4 em pé em vez de deitado')
-    ap.add_argument('--hide-code', '--sem-codigo', dest='sem_codigo', action='store_true', help='esconde as células de código')
+    ap.add_argument('inputs', nargs='+', help='notebooks, HTML files or directories')
+    ap.add_argument('--portrait', action='store_true', help='print notebooks in A4 portrait')
+    ap.add_argument('--hide-code', action='store_true', help='hide notebook code and keep outputs')
     args = ap.parse_args()
 
-    alvos, erros = arquivos(args.entradas)
+    alvos, erros = arquivos(args.inputs)
     pacotes = ['playwright']
     if any(alvo.suffix.lower() == '.ipynb' for alvo in alvos):
         pacotes.append('nbconvert')
@@ -157,25 +157,25 @@ def main():
     if 'nbconvert' in pacotes:
         from nbconvert import HTMLExporter
         exportador = HTMLExporter(
-            embed_images=True, exclude_input=args.sem_codigo,
-            exclude_input_prompt=args.sem_codigo, exclude_output_prompt=args.sem_codigo)
+            embed_images=True, exclude_input=args.hide_code,
+            exclude_input_prompt=args.hide_code, exclude_output_prompt=args.hide_code)
 
     with sync_playwright() as p:
         try:
             navegador = p.chromium.launch()
         except Error as erro:
-            print(f'não foi possível abrir o Chromium: {erro}\n'
-                  f'Para instalar: {sys.executable} -m playwright install chromium-headless-shell',
+            print(f'Could not launch Chromium: {erro}\n'
+                  f'To install: {sys.executable} -m playwright install chromium-headless-shell',
                   file=sys.stderr)
             return 1
         try:
             for alvo in alvos:
                 try:
-                    pdf = gerar(alvo, 'portrait' if args.retrato else 'landscape',
+                    pdf = gerar(alvo, 'portrait' if args.portrait else 'landscape',
                                 navegador, exportador)
                     print(f'{pdf}  ({pdf.stat().st_size // 1024} KB)')
                 except Exception as erro:
-                    print(f'falha ao converter {alvo}: {erro}', file=sys.stderr)
+                    print(f'Failed to convert {alvo}: {erro}', file=sys.stderr)
                     erros.append(str(alvo))
         finally:
             navegador.close()
@@ -186,4 +186,4 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except (OSError, subprocess.CalledProcessError) as erro:
-        sys.exit(f'falha ao preparar o ambiente: {erro}')
+        sys.exit(f'Failed to prepare the environment: {erro}')

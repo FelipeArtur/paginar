@@ -1,7 +1,7 @@
-"""Checagens sem dependências; use --integracao para gerar PDFs com Chromium.
+"""Run standard checks or use --integration to generate PDFs with Chromium.
 
     python tests/test_paginar.py
-    python tests/test_paginar.py --integracao
+    python tests/test_paginar.py --integration
 """
 import importlib.machinery
 import importlib.util
@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
     assert pdf.read_bytes() == b'PDF anterior'
     assert not nb.with_suffix('.pdf').exists()
 
-    if '--integracao' in sys.argv:
+    if '--integration' in sys.argv:
         shutil.copyfile(raiz / 'examples/document.html', doc)
         exemplo = pasta / 'relatorio.ipynb'
         shutil.copyfile(raiz / 'examples/report.ipynb', exemplo)
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
                                      str(doc), str(exemplo), '--hide-code', '--portrait'],
                                     cwd=pasta, capture_output=True, text=True)
         assert resultado.returncode == 1, resultado.stderr
-        assert 'falha ao converter' in resultado.stderr
+        assert 'Failed to convert' in resultado.stderr
         for entrada in (doc, exemplo):
             assert entrada.with_suffix('.pdf').read_bytes().startswith(b'%PDF-')
         if shutil.which('pdfinfo'):
@@ -108,6 +108,6 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
             assert '2025-01' in texto, 'os resultados salvos devem aparecer no PDF'
         assert quebrado.with_suffix('.pdf').read_bytes() == b'PDF preservado'
         assert not list(pasta.glob('.paginar-*'))
-        print('integração: HTML e notebook gerados, falha isolada, temporários removidos')
+        print('Integration passed. Converted HTML and notebook, isolated failure and cleaned up temporary files.')
 
 print('ok')

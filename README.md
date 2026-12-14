@@ -4,8 +4,6 @@
 
 Export local HTML files and Jupyter notebooks to PDF from an AI agent. Paginar uses Chromium to print HTML with its own CSS and notebooks with their saved results.
 
-**Em português** · Peça ao agente “Use Paginar para converter relatório.ipynb em PDF A4 retrato, sem mostrar o código. Confira se as tabelas cabem na página.”
-
 [Sample PDF](examples/report.pdf) · [Notebook](examples/report.ipynb) · [HTML](examples/document.html) · [Skill instructions](skills/paginar/SKILL.md)
 
 ## Install
@@ -50,7 +48,7 @@ codex plugin add paginar@paginar
 | Jupyter notebook | Prints saved results on A4 landscape at 80% scale, with title and page number. Cells never run. |
 | Directory | Converts top-level `.ipynb` files. Pass HTML files explicitly. |
 
-For notebooks, `--portrait` (`--retrato`) changes the orientation. `--hide-code` (`--sem-codigo`) keeps outputs and hides code inputs.
+For notebooks, `--portrait` changes the orientation. `--hide-code` keeps outputs and hides code inputs.
 
 Each PDF goes beside its source. A successful export replaces the previous PDF. A failed print leaves it intact. In a batch, check the reported paths even if the process exits with code 1.
 
@@ -68,7 +66,7 @@ Run the standard-library checks, then test the installed skill with Chromium. In
 
 ```sh
 python3 tests/test_paginar.py
-python3 tests/test_paginar.py --integracao
+python3 tests/test_paginar.py --integration
 ```
 
 ![First page of the sample report](examples/report-preview.png)

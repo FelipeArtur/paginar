@@ -1,6 +1,6 @@
 ---
 name: paginar
-description: Export local HTML files and Jupyter notebooks (.ipynb) to PDF with Chromium. Use for print CSS, saved notebook results, code-free reports or batch conversion. Converte HTML e notebooks em PDF, inclusive em lote.
+description: Export local HTML files and Jupyter notebooks (.ipynb) to PDF with Chromium. Use for print CSS, saved notebook results, code-free reports or batch conversion.
 license: MIT
 ---
 
