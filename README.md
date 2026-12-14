@@ -4,19 +4,48 @@
 
 <h1 align="center">paginar</h1>
 
-<p align="center">Convert HTML documents and Jupyter notebooks to PDF, one file or a batch.</p>
+<p align="center">Skill para agentes de IA e ferramenta de terminal para converter HTML e notebooks Jupyter em PDF.</p>
 
-O `paginar` gera PDFs de currículos, relatórios e outros documentos HTML ou
-notebooks Jupyter pelo terminal. Usa Chromium, sem precisar de LaTeX.
+## Usar com um agente
 
-## Instalar
+Peça, por exemplo, “Use $paginar para exportar análise.ipynb em A4 retrato, ocultar o código e conferir as tabelas”.
 
-Requer Linux, Python 3.9 ou mais novo e `curl`.
+Escolha uma forma de instalação. A [skill](skills/paginar/SKILL.md) inclui o conversor. O agente precisa de acesso ao terminal em Linux e Python 3.9 ou superior com `venv`.
+
+### Agent Skills
+
+```sh
+npx skills add FelipeArtur/paginar --skill paginar
+```
+
+Para testar a partir de um clone local, execute `npx skills add . --skill paginar` na raiz do projeto.
+
+### Codex
+
+```sh
+codex plugin marketplace add FelipeArtur/paginar
+codex plugin add paginar@paginar
+```
+
+### Claude Code
+
+```text
+/plugin marketplace add FelipeArtur/paginar
+/plugin install paginar@paginar
+```
+
+### Instalação manual
+
+Copie a pasta [skills/paginar](skills/paginar/) inteira para o diretório de skills do agente. Mantenha `scripts/` junto do `SKILL.md`. A cópia funciona fora do repositório.
+
+## Usar pelo terminal
+
+O comando `./paginar` na raiz aponta para o [mesmo executável](skills/paginar/scripts/paginar) usado pelos agentes. Para instalar só o comando, use Linux, Python 3.9 ou superior, `venv` e `curl`.
 
 ```sh
 mkdir -p ~/.local/bin
 paginar_download=$(mktemp ~/.local/bin/.paginar.XXXXXX)
-curl -fsSLo "$paginar_download" https://raw.githubusercontent.com/FelipeArtur/paginar/main/paginar &&
+curl -fsSLo "$paginar_download" https://raw.githubusercontent.com/FelipeArtur/paginar/main/skills/paginar/scripts/paginar &&
 chmod +x "$paginar_download" &&
 mv -f "$paginar_download" ~/.local/bin/paginar
 ```
@@ -25,7 +54,7 @@ Inclua `~/.local/bin` no `PATH` do seu shell. Para atualizar, repita os comandos
 O download substitui o executável depois de terminar, inclusive quando o caminho
 instalado é um link para um clone local.
 
-Na primeira conversão, o script instala as dependências em um ambiente Python
+Se faltarem pacotes, o script instala as dependências em um ambiente Python
 isolado e baixa o Chromium headless. Esse preparo exige internet. As próximas
 execuções reutilizam o ambiente e o navegador baixado. O Python do sistema
 continua com seus próprios pacotes.
@@ -78,7 +107,7 @@ paginar --help
 `--retrato` muda o papel do notebook para A4 retrato. `--sem-codigo` oculta as
 células de código e mantém os resultados. As duas opções se aplicam a notebooks.
 
-O `paginar` imprime as saídas salvas e não executa células. Para atualizá-las:
+O `paginar` imprime as saídas salvas e não executa células. Se quiser executar o notebook e salvar novas saídas, use o comando abaixo apenas com código de confiança.
 
 ```sh
 jupyter nbconvert --to notebook --execute --inplace relatorio.ipynb
@@ -130,6 +159,14 @@ python tests/test_paginar.py --integracao
 A primeira checagem usa somente a biblioteca padrão. A integração exige
 Playwright, nbconvert e Chromium no ambiente de teste e verifica PDFs reais,
 continuidade após falha e limpeza dos temporários.
+
+## Estrutura
+
+- `skills/paginar/` contém as instruções, os metadados da interface e o conversor.
+- `.agents/plugins/` e `.codex-plugin/` registram o plugin no Codex.
+- `.claude-plugin/` registra o mesmo pacote no Claude Code.
+- `exemplo/` reúne entradas e resultados de referência.
+- `tests/` verifica a CLI e a execução da skill em uma pasta isolada.
 
 ## Licença
 

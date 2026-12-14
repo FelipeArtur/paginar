@@ -1,0 +1,16 @@
+{
+  "name": "paginar",
+  "version": "1.0.0",
+  "description": "Converta arquivos HTML e notebooks Jupyter em PDF com Chromium.",
+  "author": {
+    "name": "Felipe Artur Macedo Lima",
+    "url": "https://github.com/FelipeArtur"
+  },
+  "repository": "https://github.com/FelipeArtur/paginar",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Paginar",
+    "shortDescription": "Converta arquivos HTML e notebooks Jupyter em PDF com Chromium."
+  }
+}

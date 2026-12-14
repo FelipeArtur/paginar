@@ -1,0 +1,15 @@
+{
+  "name": "paginar",
+  "owner": {
+    "name": "Felipe Artur Macedo Lima",
+    "url": "https://github.com/FelipeArtur"
+  },
+  "plugins": [
+    {
+      "name": "paginar",
+      "source": "./",
+      "description": "Converta arquivos HTML e notebooks Jupyter em PDF com Chromium.",
+      "category": "productivity"
+    }
+  ]
+}

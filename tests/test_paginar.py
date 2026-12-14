@@ -20,6 +20,13 @@ carregador.exec_module(paginar)
 
 with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
     pasta = pathlib.Path(tmp)
+    skill = script.parent / 'skills/paginar'
+    assert script.samefile(skill / 'scripts/paginar')
+    instalada = shutil.copytree(skill, pasta / 'agente/skills/paginar', symlinks=True)
+    conversor = instalada / 'scripts/paginar'
+    assert instalada in conversor.resolve().parents
+    subprocess.run([sys.executable, str(conversor), '--help'], cwd=pasta,
+                   check=True, capture_output=True)
     nb = pasta / 'meu-caderno.ipynb'
     for source, esperado in [(['# Vendas 2025\n', 'texto'], 'Vendas 2025'),
                              ('# Vendas 2025\ntexto', 'Vendas 2025'),
@@ -74,9 +81,9 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
         quebrado = pasta / 'quebrado.ipynb'
         quebrado.write_text('{')
         quebrado.with_suffix('.pdf').write_bytes(b'PDF preservado')
-        resultado = subprocess.run([sys.executable, str(script), str(quebrado),
+        resultado = subprocess.run([sys.executable, str(conversor), str(quebrado),
                                      str(doc), str(exemplo), '--sem-codigo'],
-                                    capture_output=True, text=True)
+                                    cwd=pasta, capture_output=True, text=True)
         assert resultado.returncode == 1, resultado.stderr
         assert 'falha ao converter' in resultado.stderr
         for entrada in (doc, exemplo):
