@@ -1,24 +1,11 @@
 #!/usr/bin/env python3
-"""paginar — notebook Jupyter ou HTML pronto em PDF paginado, sem LaTeX.
+"""Converte HTML e notebooks Jupyter em PDF ao lado do original.
 
-    paginar caderno.ipynb          # PDF ao lado do notebook
-    paginar pasta/                 # todos os .ipynb da pasta
-    paginar caderno.ipynb --retrato
-    paginar caderno.ipynb --sem-codigo
-    paginar curriculo.html         # HTML impresso como está
-
-Imprime as saídas já salvas no arquivo; não executa nada. Se o notebook estiver
-sem saídas, rode antes: jupyter nbconvert --to notebook --execute --inplace.
-
-Notebook é convertido, recebe um CSS de impressão e sai com margem e rodapé.
-HTML entra sem conversão e sem CSS injetado: quem o escreveu já decidiu `@page`
-e margem, e um rodapé desenhado por cima disso cobriria o conteúdo.
-
-As dependências ficam em um ambiente isolado no cache do usuário. A primeira
-execução prepara o ambiente; as seguintes reutilizam o que já foi instalado.
-Um único navegador atende todos os arquivos do lote.
+Pastas incluem apenas notebooks. O Paginar imprime as saídas salvas sem
+executar células. HTML usa o CSS de impressão do documento.
 """
 import argparse
+from contextlib import ExitStack
 from html import escape
 import importlib.util
 import json
@@ -28,8 +15,6 @@ import subprocess
 import sys
 import tempfile
 
-# Paisagem porque tabela larga de DataFrame corta na direita em retrato.
-# A escala de 0.8 no page.pdf() dá a folga restante.
 CSS = """
 <style>
 @page {{ size: A4 {orientacao}; }}
@@ -88,24 +73,18 @@ def arquivos(entradas):
             alvos.append(caminho)
         else:
             erros.append(f'formato não aceito: {caminho}')
-    unicos, destinos = [], set()
+    destinos = {}
     for alvo in dict.fromkeys(alvos):
         destino = alvo.with_suffix('.pdf')
         if destino in destinos:
             erros.append(f'dois documentos gerariam o mesmo PDF: {destino}')
         else:
-            destinos.add(destino)
-            unicos.append(alvo)
-    return unicos, erros
+            destinos[destino] = alvo
+    return list(destinos.values()), erros
 
 
 def titulo_do_notebook(nb):
-    """Primeiro título de nível 1 do notebook; sem ele, o nome do arquivo.
-
-    O nbformat aceita `source` como lista de linhas ou como string única, e as
-    duas formas aparecem conforme quem salvou o arquivo. O join cobre as duas:
-    numa string, devolve a própria string.
-    """
+    """O campo source aceita uma string ou uma lista de linhas."""
     for celula in json.loads(nb.read_text(encoding='utf-8'))['cells']:
         if celula['cell_type'] == 'markdown':
             for linha in ''.join(celula['source']).splitlines():
@@ -116,9 +95,9 @@ def titulo_do_notebook(nb):
 
 def gerar(entrada, orientacao, navegador, exportador=None):
     """Renderiza um documento; só substitui o PDF quando a impressão termina."""
-    html, temporario, pagina, pdf_temporario = entrada, None, None, None
+    html = entrada
     pdf = entrada.with_suffix('.pdf')
-    try:
+    with ExitStack() as limpeza:
         if entrada.suffix.lower() == '.html':
             extras = {'scale': 1,
                       'margin': dict.fromkeys(('top', 'bottom', 'left', 'right'), '0')}
@@ -127,7 +106,8 @@ def gerar(entrada, orientacao, navegador, exportador=None):
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
                     prefix='.paginar-', suffix='.paginar.html',
                     dir=entrada.parent, delete=False) as arquivo:
-                temporario = html = pathlib.Path(arquivo.name)
+                html = pathlib.Path(arquivo.name)
+                limpeza.callback(html.unlink, missing_ok=True)
                 arquivo.write(conteudo.replace(
                     '</head>', CSS.format(orientacao=orientacao) + '</head>', 1))
             extras = {
@@ -140,20 +120,14 @@ def gerar(entrada, orientacao, navegador, exportador=None):
         with tempfile.NamedTemporaryFile(prefix='.paginar-', suffix='.pdf',
                                          dir=entrada.parent, delete=False) as arquivo:
             pdf_temporario = pathlib.Path(arquivo.name)
+        limpeza.callback(pdf_temporario.unlink, missing_ok=True)
         pagina = navegador.new_page()
+        limpeza.callback(pagina.close)
         pagina.goto(html.as_uri(), wait_until='networkidle')
         pagina.pdf(path=str(pdf_temporario), prefer_css_page_size=True,
                    print_background=True, **extras)
         pdf_temporario.replace(pdf)
         return pdf
-    finally:
-        try:
-            if pagina is not None:
-                pagina.close()
-        finally:
-            for caminho in (temporario, pdf_temporario):
-                if caminho is not None:
-                    caminho.unlink(missing_ok=True)
 
 
 def main():
@@ -165,19 +139,17 @@ def main():
     args = ap.parse_args()
 
     alvos, erros = arquivos(args.entradas)
-    if not alvos:
-        for erro in erros:
-            print(erro, file=sys.stderr)
-        return 1
-
     pacotes = ['playwright']
     if any(alvo.suffix.lower() == '.ipynb' for alvo in alvos):
         pacotes.append('nbconvert')
-    if not all(importlib.util.find_spec(pacote) for pacote in pacotes):
+    if alvos and not all(importlib.util.find_spec(pacote) for pacote in pacotes):
         return reexecutar(pacotes)
 
     for erro in erros:
         print(erro, file=sys.stderr)
+
+    if not alvos:
+        return 1
 
     from playwright.sync_api import Error, sync_playwright
 

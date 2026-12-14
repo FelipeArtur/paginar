@@ -1,23 +1,23 @@
 ---
 name: paginar
-description: Converta arquivos HTML (.html) e notebooks Jupyter (.ipynb) em PDF com Chromium, individualmente ou em lote. Use para imprimir documentos HTML com o CSS original ou exportar os resultados salvos de notebooks. Para editar, juntar ou extrair dados de PDFs existentes, use outra ferramenta.
+description: Converta HTML e notebooks Jupyter em PDF com Chromium, individualmente ou em lote. Use para imprimir HTML com o CSS original ou exportar resultados salvos de notebooks. Não edita PDFs existentes.
 license: MIT
 ---
 
 # Paginar
 
-Resolva `scripts/paginar` a partir da pasta deste SKILL.md. Defina `skill_dir` como o caminho absoluto dessa pasta e use caminhos absolutos para as entradas. A execução requer Linux e Python 3.9+ com venv. O primeiro uso pode baixar dependências e Chromium.
+Use a pasta deste arquivo como `skill_dir`. O script requer Linux e Python 3.9+ com venv. A primeira execução pode baixar pacotes e Chromium.
 
 ```sh
 python3 "$skill_dir/scripts/paginar" "/caminho/documento.html"
 python3 "$skill_dir/scripts/paginar" --retrato --sem-codigo "/caminho/análise.ipynb"
 ```
 
-- Passe vários arquivos na mesma chamada. Uma pasta inclui apenas os notebooks diretamente dentro dela. Liste arquivos HTML explicitamente.
-- HTML usa o CSS de impressão do documento. Ajuste `@page` na fonte se o usuário pedir outro formato. Chromium pode executar JavaScript e carregar recursos externos.
-- Notebooks usam A4 paisagem. Use `--retrato` para A4 vertical e `--sem-codigo` para ocultar entradas. O conversor lê resultados salvos. Se faltarem resultados, informe a lacuna. Só execute células com autorização explícita.
-- O PDF substitui o arquivo de mesmo nome ao lado da entrada após impressão bem-sucedida. Se precisar preservar uma versão ou evitar dois destinos iguais, prepare entradas com nomes distintos e mantenha os caminhos dos recursos relativos.
+- Agrupe arquivos na mesma chamada. Pastas incluem apenas notebooks do primeiro nível.
+- HTML usa o CSS de impressão da fonte. O Chromium pode executar JavaScript e carregar recursos externos.
+- Notebooks usam A4 paisagem. `--retrato` muda a orientação e `--sem-codigo` oculta as entradas. Só execute células com autorização explícita.
+- Cada PDF substitui o anterior ao lado da entrada após impressão bem-sucedida. Se precisar preservar versões ou evitar conflitos, use nomes distintos e mantenha os caminhos dos recursos relativos.
 
-Confira os arquivos informados na saída. Código 1 pode indicar sucesso parcial. Identifique as falhas por entrada e diferencie PDFs recém-gerados de versões antigas. Se o Chromium faltar, siga o comando de instalação indicado pelo programa.
+Código 1 admite sucesso parcial. Confira os caminhos impressos e informe falhas por arquivo. Se faltar o navegador, siga o comando indicado pelo Paginar.
 
-Para revisar paginação, confira o formato e a contagem com `pdfinfo`, renderize as páginas com `pdftoppm` e examine tabelas, imagens, margens e quebras. Informe o que conseguiu verificar e entregue os caminhos dos PDFs.
+Para revisar a paginação, use `pdfinfo` e examine as páginas renderizadas com `pdftoppm`. Confira tabelas, imagens, margens e quebras. Entregue os PDFs e diga o que conseguiu verificar.

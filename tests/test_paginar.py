@@ -63,16 +63,23 @@ with tempfile.TemporaryDirectory(prefix='paginar-testes-') as tmp:
         def new_page(self):
             return pagina
 
-    pagina = PaginaComFalha()
     pdf = doc.with_suffix('.pdf')
     pdf.write_bytes(b'PDF anterior')
-    try:
-        paginar.gerar(doc, 'landscape', Navegador())
-        raise AssertionError('a falha de impressão deveria propagar')
-    except OSError:
-        pass
+    class Exportador:
+        def from_filename(self, nome):
+            return '<head></head>', {}
+
+    nb.write_text('{"cells": []}')
+    for entrada in (doc, nb):
+        pagina = PaginaComFalha()
+        try:
+            paginar.gerar(entrada, 'landscape', Navegador(), Exportador())
+            raise AssertionError('a falha de impressão deveria propagar')
+        except OSError:
+            pass
+        assert pagina.fechada and not list(pasta.glob('.paginar-*'))
     assert pdf.read_bytes() == b'PDF anterior'
-    assert pagina.fechada and not list(pasta.glob('.paginar-*'))
+    assert not nb.with_suffix('.pdf').exists()
 
     if '--integracao' in sys.argv:
         shutil.copyfile(script.parent / 'exemplo/documento-exemplo.html', doc)
